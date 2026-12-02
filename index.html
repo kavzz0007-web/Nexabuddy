@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe3ee">
+<title>NEXA – AI Work Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">N</span><div><b>NEXA</b><small>AI Work Buddy</small></div></div>
+  <div class="pill" id="connPill"><i class="dot"></i><span id="connText">Disconnected</span></div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="page active" id="home">
+  <div class="card hero">
+    <div class="buddy-slot" data-buddy></div>
+    <div class="hero-text">
+      <div class="clock" id="clock">--:--</div>
+      <div class="muted" id="dateText"></div>
+      <div class="mood-line" id="moodLine">Connect your buddy to start</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Device</h3>
+    <p class="muted" id="connDetail">Not connected. Tap Connect Device and pick WorkBuddy.</p>
+    <div class="row">
+      <button class="btn primary" id="btnConnect">Connect Device</button>
+      <button class="btn ghost" id="btnDisconnect" disabled>Disconnect</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Weather</h3>
+      <div class="big" id="tempBig">--°C</div>
+      <div class="muted" id="placeText">No location set</div>
+      <button class="btn small" data-go="settings">Set location</button>
+    </div>
+    <div class="card">
+      <h3>Pomodoro</h3>
+      <div class="big" id="homeTimer">25:00</div>
+      <div class="muted" id="homeStatus">idle</div>
+      <button class="btn small" data-go="pomodoro">Open timer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Latest note</h3>
+    <p id="homeNote" class="muted">No notes yet.</p>
+  </div>
+  <div class="card">
+    <h3>Next reminder</h3>
+    <p id="homeRem" class="muted">No upcoming reminders.</p>
+  </div>
+</section>
+
+<!-- BUDDY -->
+<section class="page" id="buddy">
+  <div class="card center">
+    <div class="buddy-slot big-buddy" data-buddy></div>
+    <h2 id="buddyMood">Happy</h2>
+    <p class="muted" id="buddyDesc">Your buddy's face follows the timer on your ESP32.</p>
+  </div>
+  <div class="card">
+    <h3>How the buddy feels</h3>
+    <ul class="list plain">
+      <li>Happy: connected and ready</li>
+      <li>Focused: timer is running</li>
+      <li>Sad: timer is paused</li>
+      <li>Excited: timer finished</li>
+      <li>Sleeping: not connected</li>
+    </ul>
+  </div>
+</section>
+
+<!-- POMODORO -->
+<section class="page" id="pomodoro">
+  <div class="card center">
+    <div class="ring">
+      <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+      <div class="ring-in"><div class="big" id="timerBig">25:00</div><div class="muted" id="timerStatus">idle</div></div>
+    </div>
+    <div class="row center-row">
+      <button class="btn primary" id="btnStart">START</button>
+      <button class="btn" id="btnPause">PAUSE</button>
+      <button class="btn ghost" id="btnReset">RESET</button>
+    </div>
+    <p class="muted small-text" id="timerHint">Connect your device to use the timer. The ESP32 keeps the time; this page mirrors it.</p>
+  </div>
+</section>
+
+<!-- NOTES -->
+<section class="page" id="notes">
+  <div class="card">
+    <h3 id="noteFormTitle">Add note</h3>
+    <textarea id="noteInput" rows="3" maxlength="100" placeholder="Write a note (max 100 characters for the OLED)"></textarea>
+    <div class="row">
+      <button class="btn primary" id="noteSave">Save note</button>
+      <button class="btn ghost" id="noteCancel" hidden>Cancel</button>
+    </div>
+  </div>
+  <div id="noteList" class="stack"></div>
+</section>
+
+<!-- REMINDERS -->
+<section class="page" id="reminders">
+  <div class="card">
+    <h3 id="remFormTitle">Add reminder</h3>
+    <input id="remText" type="text" maxlength="100" placeholder="Reminder text">
+    <input id="remAt" type="datetime-local">
+    <div class="row">
+      <button class="btn primary" id="remSave">Save reminder</button>
+      <button class="btn ghost" id="remCancel" hidden>Cancel</button>
+    </div>
+    <p class="muted small-text">Reminders fire only while this page is open in your browser. A closed browser cannot trigger them.</p>
+  </div>
+  <div id="remList" class="stack"></div>
+</section>
+
+<!-- ALERTS -->
+<section class="page" id="alerts">
+  <div class="card">
+    <div class="row between"><h3>Alerts</h3><button class="btn small ghost" id="alertsClear">Clear all</button></div>
+    <ul class="list" id="alertList"></ul>
+  </div>
+  <div class="card">
+    <h3>Phone notifications</h3>
+    <p class="muted">Mirroring all Android notifications to the ESP32 is not possible from a website. It needs a separate companion app with Android's Notification Listener permission. This page only shows its own alerts: timer, reminders and device connection.</p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+  <div class="card">
+    <h3>Location and weather</h3>
+    <p class="muted" id="setPlace">No location set.</p>
+    <button class="btn primary" id="btnGeo">Use my location</button>
+    <div class="row">
+      <input id="cityInput" type="text" placeholder="Or search a city">
+      <button class="btn" id="btnCity">Search</button>
+    </div>
+    <div id="cityResults" class="stack"></div>
+  </div>
+  <div class="card">
+    <h3>Browser notifications</h3>
+    <p class="muted" id="notifState">Unknown</p>
+    <button class="btn" id="btnNotif">Allow notifications</button>
+  </div>
+  <div class="card">
+    <h3>Bluetooth</h3>
+    <p class="muted" id="bleSupport"></p>
+    <p class="mono">Service …9001<br>RX (write) …9002<br>TX (notify) …9003</p>
+  </div>
+  <div class="card">
+    <h3>Data</h3>
+    <button class="btn ghost" id="btnWipe">Delete all notes, reminders and alerts</button>
+  </div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-go="home" class="on"><span>🏠</span>Home</button>
+  <button data-go="buddy"><span>🐰</span>Buddy</button>
+  <button data-go="pomodoro"><span>🍅</span>Timer</button>
+  <button data-go="notes"><span>📝</span>Notes</button>
+  <button data-go="reminders"><span>⏰</span>Remind</button>
+  <button data-go="alerts"><span>🔔</span><i class="badge" id="alertBadge" hidden>0</i>Alerts</button>
+  <button data-go="settings"><span>⚙️</span>Settings</button>
+</nav>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
